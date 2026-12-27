@@ -21,9 +21,9 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(null);
 
-        JLabel userLabel = new JLabel("Username:");
-        userLabel.setBounds(30, 30, 80, 25);
-        add(userLabel);
+        JLabel usernameLabel = new JLabel("Username:");
+        usernameLabel.setBounds(30, 30, 80, 25);
+        add(usernameLabel);
 
         usernameField = new JTextField();
         usernameField.setBounds(120, 30, 170, 25);
@@ -44,13 +44,14 @@ public class LoginFrame extends JFrame {
         loginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String insertUser = usernameField.getText();
+                String insertUsername = usernameField.getText();
                 String insertPassword = new String(passwordField.getPassword());
 
-                boolean IsSuccess = userService.authenticate(insertUser, insertPassword);
+                boolean IsSuccess = userService.authenticate(insertUsername, insertPassword);
 
                 if (IsSuccess) {
                     JOptionPane.showMessageDialog(null, "Authentication successful!");
+                    new MainDashBoardFrame().setVisible(true);
                 } else {
                     JOptionPane.showMessageDialog(null, "Error: Username or password is incorrect");
                 }
