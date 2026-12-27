@@ -15,8 +15,10 @@ public class BookDialog extends JDialog {
     private JTextField authorField;
     private JTextField genreField;
     private JButton addButton;
+    private boolean saved = false;
 
-    public BookDialog() {
+    public BookDialog(JFrame dashboard) {
+        super(dashboard, "Add book", true);
         bookService = new BookService();
 
         setTitle("Add book");
@@ -77,10 +79,15 @@ public class BookDialog extends JDialog {
                 book.setGenre(genreField.getText());
 
                 bookService.saveBook(book);
+                saved = true;
 
                 JOptionPane.showMessageDialog(null, "The Book was added");
                 dispose();
             }
         });
+    }
+
+    public boolean isSaved() {
+        return saved;
     }
 }

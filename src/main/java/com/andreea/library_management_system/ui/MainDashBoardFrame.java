@@ -16,6 +16,7 @@ public class MainDashBoardFrame extends JFrame {
     private JButton borrowButton;
     private JButton addButton;
     private JButton returnButton;
+    private JButton deleteButton;
 
     public MainDashBoardFrame() {
         bookService = new BookService();
@@ -37,39 +38,23 @@ public class MainDashBoardFrame extends JFrame {
         borrowButton = new JButton("Borrow");
         addButton = new JButton("Add");
         returnButton = new JButton("Return");
+        deleteButton = new JButton("Delete");
         bottomPanel.add(borrowButton);
         bottomPanel.add(addButton);
         bottomPanel.add(returnButton);
+        bottomPanel.add(deleteButton);
         add(bottomPanel, BorderLayout.SOUTH);
 
-        for (Book book : bookService.getAllBooks()) {
-            tableModel.addRow(new Object[]{
-                    book.getId(),
-                    book.getTitle(),
-                    book.getPublishYear(),
-                    book.getAvailable(),
-                    book.getAuthor(),
-                    book.getGenre(),
-                    book.getReturnDate()
-            });
-        }
+        refreshTable();
 
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                new BookDialog().setVisible(true);
+                BookDialog dialog = new BookDialog(MainDashBoardFrame.this);
+                dialog.setVisible(true);
 
-                tableModel.setRowCount(0);
-                for (Book book : bookService.getAllBooks()) {
-                    tableModel.addRow(new Object[]{
-                            book.getId(),
-                            book.getTitle(),
-                            book.getPublishYear(),
-                            book.getAvailable(),
-                            book.getAuthor(),
-                            book.getGenre(),
-                            book.getReturnDate()
-                    });
+                if (dialog.isSaved()) {
+                    refreshTable();
                 }
             }
         });
@@ -84,18 +69,7 @@ public class MainDashBoardFrame extends JFrame {
                     bookService.borrowBook(bookId);
                     JOptionPane.showMessageDialog(null, "The book was borrowed");
 
-                    tableModel.setRowCount(0);
-                    for (Book book : bookService.getAllBooks()) {
-                        tableModel.addRow(new Object[]{
-                                book.getId(),
-                                book.getTitle(),
-                                book.getPublishYear(),
-                                book.getAvailable(),
-                                book.getAuthor(),
-                                book.getGenre(),
-                                book.getReturnDate()
-                        });
-                    }
+                    refreshTable();
                 } else {
                     JOptionPane.showMessageDialog(null, "Please select a row");
                 }
@@ -112,22 +86,43 @@ public class MainDashBoardFrame extends JFrame {
                     bookService.returnBook(bookId);
                     JOptionPane.showMessageDialog(null, "Book was returned");
 
-                    tableModel.setRowCount(0);
-                    for (Book book : bookService.getAllBooks()) {
-                        tableModel.addRow(new Object[]{
-                                book.getId(),
-                                book.getTitle(),
-                                book.getPublishYear(),
-                                book.getAvailable(),
-                                book.getAuthor(),
-                                book.getGenre(),
-                                book.getReturnDate()
-                        });
-                    }
+                    refreshTable();
                 } else {
                     JOptionPane.showMessageDialog(null, "Please select a row");
                 }
             }
         });
+
+        deleteButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = itemTable.getSelectedRow();
+
+                if (selectedRow != -1) {
+                    int bookId = (int) tableModel.getValueAt(selectedRow, 0);
+                    bookService.deleteBook(bookId);
+                    JOptionPane.showMessageDialog(null, "Book was deleted");
+
+                    refreshTable();
+                } else {
+                    JOptionPane.showMessageDialog(null, "Please select a row");
+                }
+            }
+        });
+    }
+
+    private void refreshTable() {
+        tableModel.setRowCount(0);
+        for (Book book : bookService.getAllBooks()) {
+            tableModel.addRow(new Object[]{
+                    book.getId(),
+                    book.getTitle(),
+                    book.getPublishYear(),
+                    book.getAvailable(),
+                    book.getAuthor(),
+                    book.getGenre(),
+                    book.getReturnDate()
+            });
+        }
     }
 }
